@@ -206,12 +206,7 @@
 
   <script>
     const ORDER_USERNAME = "ORDER_WOLDE";
-    const products = [
-  { id: 1, name: "Shower Cap", price: 350, cat: "Personal Care", icon: "🚿" },
-  // ቀሪ ዕቃዎችህ...
-];
-    
-const products = [
+    const products =[
   { id: 1, name: "USB Rechargeable Fan Cap", price: 1900, cat: "Personal Care", icon: "🧢" },
   { id: 2, name: "100 Speed Handheld Portable Fan", price: 1500, cat: "Electronics", icon: "🌀" },
   { id: 3, name: "2-Tier Dish and Bowl Rack", price: 3900, cat: "Home & Kitchen", icon: "🍽️" },
@@ -290,17 +285,6 @@ const products = [
   { id: 76, name: "Saachi Electric Kettle (1.8L)", price: 4000, cat: "Home & Kitchen", icon: "⚡" }
 ];
 
-
-
-
-
-    let activeCategory = "ሁሉም";
-    const cart = {}; // { productId: quantity }
-
-    const gridEl = document.getElementById("productGrid");
-    const catBarEl = document.getElementById("categoryBar");
-    const cartSummaryEl = document.getElementById("cartSummary");
-    const checkoutBtnEl = document.getElementById("checkoutBtn");
 
     function renderProducts() {
       const filtered = activeCategory === "ሁሉም"
