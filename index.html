@@ -303,14 +303,23 @@
       `).join("");
     }
 
-    function addToCart(id) {
-      cart[id] = (cart[id] || 0) + 1;
-      updateCartBar();
-    }
+    function renderProducts() {
+  const filtered = activeCategory === "ሁሉም"
+    ? products
+    : products.filter(p => p.cat === activeCategory);
 
-    function updateCartBar() {
-      let totalItems = 0;
-      let totalPrice = 0;
+  gridEl.innerHTML = filtered.map(p => `
+    <article class="card">
+      <div>
+        <div class="thumb">${p.icon}</div>
+        <div class="prod-name">${p.name}</div>
+        <div class="prod-price">${p.price} ብር</div>
+      </div>
+      <button class="add-btn" onclick="addToCart(${p.id})">ወደ ካርት</button>
+    </article>
+  `).join("");
+}
+
 
       for (const [idStr, qty] of Object.entries(cart)) {
         const prod = products.find(p => p.id === Number(idStr));
