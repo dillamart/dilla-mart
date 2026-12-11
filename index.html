@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dilla Mart - የምርት መደብር</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: #111315;
+      color: #f3f4f6;
+      padding-bottom: 95px;
+    }
+
+    header {
+      background: #181b1f;
+      padding: 16px;
+      border-bottom: 1px solid #262b32;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .brand-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .brand-sub {
+      font-size: 0.85rem;
+      color: #9ca3af;
+      margin-top: 4px;
+    }
+
+    .categories {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 12px 16px;
+      background: #14171a;
+      border-bottom: 1px solid #22262c;
+      scrollbar-width: none;
+    }
+
+    .categories::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-btn {
+      background: #23282f;
+      color: #e5e7eb;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .cat-btn.active {
+      background: #16a34a;
+      color: #ffffff;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      padding: 14px 16px;
+    }
+
+    .card {
+      background: #1a1e24;
+      border: 1px solid #272d36;
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .thumb {
+      width: 100%;
+      height: 110px;
+      background: #121519;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.8rem;
+      margin-bottom: 10px;
+    }
+
+    .prod-name {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+
+    .prod-price {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #22c55e;
+      margin-bottom: 10px;
+    }
+
+    .add-btn {
+      width: 100%;
+      background: #22c55e;
+      color: #0b1910;
+      border: none;
+      border-radius: 9px;
+      padding: 9px 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .add-btn:active {
+      opacity: 0.85;
+    }
+
+    .cart-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #181b1f;
+      border-top: 1px solid #2a3038;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 30;
+    }
+
+    .cart-info {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #d1d5db;
+    }
+
+    .order-btn {
+      background: #15803d;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 18px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .order-btn:disabled {
+      background: #2b313a;
+      color: #7b8492;
+      cursor: not-allowed;
+    }
+
+    .footer-note {
+      text-align: center;
+      color: #9ca3af;
+      font-size: 0.82rem;
+      padding: 8px 16px 18px;
+    }
+
+    .footer-note a {
+      color: #4ade80;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand-title">🛍️ Dilla Mart</div>
+    <div class="brand-sub">ዕቃ ይምረጡ፣ ወደ ካርት ያስገቡ፣ ትዕዛዝ ይላኩ</div>
+  </header>
+
+  <nav class="categories" id="categoryBar">
+    <button class="cat-btn active" data-cat="ሁሉም">ሁሉም</button>
+    <button class="cat-btn" data-cat="Electronics">Electronics</button>
+    <button class="cat-btn" data-cat="Personal Care">Personal Care</button>
+    <button class="cat-btn" data-cat="Kids">Kids</button>
+  </nav>
+
+  <main class="grid" id="productGrid"></main>
+
+  <div class="footer-note">
+    ቻናሎች: <a href="https://t.me/dgebeya">@dgebeya</a> · <a href="https://t.me/dillaamazon">@dillaamazon</a>
+  </div>
+
+  <div class="cart-bar">
+    <div class="cart-info" id="cartSummary">ካርት ባዶ ነው</div>
+    <button class="order-btn" id="checkoutBtn" disabled>ትዕዛዝ ላክ</button>
+  </div>
+
+  <script>
+    const ORDER_USERNAME = "ORDER_WOLDE";
+
+    const products = [
+      { id: 1, name: "የጆሮ ማዳመጫ", price: 450, cat: "Electronics", icon: "🎧" },
+      { id: 2, name: "ቻርጀር", price: 300, cat: "Electronics", icon: "🔌" },
+      { id: 3, name: "ፓወር ባንክ", price: 900, cat: "Electronics", icon: "🔋" },
+      { id: 4, name: "ሎሽን", price: 250, cat: "Personal Care", icon: "🧴" },
+      { id: 5, name: "ሳሙና", price: 120, cat: "Personal Care", icon: "🧼" },
+      { id: 6, name: "የጥርስ ብሩሽ", price: 150, cat: "Personal Care", icon: "🪥" },
+      { id: 7, name: "የህጻናት መጫወቻ", price: 550, cat: "Kids", icon: "🧸" },
+      { id: 8, name: "የትምህርት ቦርሳ", price: 750, cat: "Kids", icon: "🎒" }
+    ];
+
+    let activeCategory = "ሁሉም";
+    const cart = {}; // { productId: quantity }
+
+    const gridEl = document.getElementById("productGrid");
+    const catBarEl = document.getElementById("categoryBar");
+    const cartSummaryEl = document.getElementById("cartSummary");
+    const checkoutBtnEl = document.getElementById("checkoutBtn");
+
+    function renderProducts() {
+      const filtered = activeCategory === "ሁሉም"
+        ? products
+        : products.filter(p => p.cat === activeCategory);
+
+      gridEl.innerHTML = filtered.map(p => `
+        <article class="card">
+          <div>
+            <div class="thumb">${p.icon}</div>
+            <div class="prod-name">${p.name}</div>
+            <div class="prod-price">${p.price} ብር</div>
+          </div>
+          <button class="add-btn" onclick="addToCart(${p.id})">ወደ ካርት</button>
+        </article>
+      `).join("");
+    }
+
+    function addToCart(id) {
+      cart[id] = (cart[id] || 0) + 1;
+      updateCartBar();
+    }
+
+    function updateCartBar() {
+      let totalItems = 0;
+      let totalPrice = 0;
+
+      for (const [idStr, qty] of Object.entries(cart)) {
+        const prod = products.find(p => p.id === Number(idStr));
+        if (prod && qty > 0) {
+          totalItems += qty;
+          totalPrice += prod.price * qty;
+        }
+      }
+
+      if (totalItems === 0) {
+        cartSummaryEl.textContent = "ካርት ባዶ ነው";
+        checkoutBtnEl.disabled = true;
+      } else {
+        cartSummaryEl.textContent = `${totalItems} ዕቃ · ${totalPrice} ብር`;
+        checkoutBtnEl.disabled = false;
+      }
+    }
+
+    checkoutBtnEl.addEventListener("click", () => {
+      const lines = ["ሰላም! ከ Dilla Mart ማዘዝ የምፈልጋቸው ዕቃዎች፦", ""];
+      let grandTotal = 0;
+
+      for (const [idStr, qty] of Object.entries(cart)) {
+        const prod = products.find(p => p.id === Number(idStr));
+        if (prod && qty > 0) {
+          const lineTotal = prod.price * qty;
+          grandTotal += lineTotal;
+          lines.push(`• ${prod.name} x${qty} = ${lineTotal} ብር`);
+        }
+      }
+
+      lines.push("", `ጠቅላላ ድምር: ${grandTotal} ብር`);
+      lines.push("አድራሻ / ስልክ: ");
+
+      const encodedText = encodeURIComponent(lines.join("\n"));
+      const tgUrl = `https://t.me/${ORDER_USERNAME}?text=${encodedText}`;
+      window.open(tgUrl, "_blank");
+    });
+
+    catBarEl.addEventListener("click", (e) => {
+      const btn = e.target.closest(".cat-btn");
+      if (!btn) return;
+
+      document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeCategory = btn.dataset.cat;
+      renderProducts();
+    });
+
+    renderProducts();
+    updateCartBar();
+  </script>
+</body>
+</html>
