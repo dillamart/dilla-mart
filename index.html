@@ -301,19 +301,7 @@
           <button class="add-btn" onclick="addToCart(${p.id})">ወደ ካርት</button>
         </article>
       `).join("");
-    }
-
-    function renderProducts() {
-  const filtered = activeCategory === "ሁሉም"
-    ? products
-    : products.filter(p => p.cat === activeCategory);
-
-  gridEl.innerHTML = filtered.map(p => `
-    <article class="card">
-      <div>
-        <div class="thumb">${p.icon}</div>
-        <div class="prod-name">${p.name}</div>
-        <div class="prod-price">${p.price} ብር</div>
+    
       </div>
       <button class="add-btn" onclick="addToCart(${p.id})">ወደ ካርት</button>
     </article>
